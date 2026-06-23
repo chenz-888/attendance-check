@@ -87,6 +87,7 @@ function isAdmin(req) {
 
 function validatePunch(payload) {
   const name = String(payload.name || "").trim();
+  const college = String(payload.college || "").trim();
   const personId = String(payload.personId || "").trim();
   const type = String(payload.type || "").trim();
   const latitude = Number(payload.latitude);
@@ -94,6 +95,7 @@ function validatePunch(payload) {
   const accuracy = Number(payload.accuracy || 0);
 
   if (!name || name.length > 40) return "请输入有效姓名";
+  if (!college || college.length > 60) return "请输入有效学院";
   if (!personId || personId.length > 40) return "请输入有效学号/工号";
   if (!["签到", "签退"].includes(type)) return "签到类型不正确";
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) return "定位纬度不正确";
@@ -103,6 +105,7 @@ function validatePunch(payload) {
     id: crypto.randomUUID(),
     type,
     name,
+    college,
     personId,
     time: new Date().toISOString(),
     day: new Date().toISOString().slice(0, 10),
@@ -162,10 +165,11 @@ async function handleApi(req, res) {
       sendText(res, 401, "管理员密码不正确");
       return;
     }
-    const header = ["类型", "姓名", "学号/工号", "时间", "纬度", "经度", "精度(米)", "IP"];
+    const header = ["类型", "姓名", "学院", "学号/工号", "时间", "纬度", "经度", "精度(米)", "IP"];
     const rows = readRecords().map(record => [
       record.type,
       record.name,
+      record.college,
       record.personId,
       record.time,
       record.latitude,
